@@ -1,0 +1,7 @@
+# artefatti temporanei della conversione (vivono in %TEMP%, non nel repo)
+chat.md
+chat.rtf
+# cruft Windows / editor
+Thumbs.db
+desktop.ini
+*.bak

@@ -1,0 +1,10 @@
+// Sorgente PerfectScript per la macro chat2wp.wcm
+// IMPORTANTE: non creare il file rinominando un .txt. Crea una macro NATIVA
+// (Strumenti > Macro > Registra -> nome chat2wp -> Stop subito), poi
+// Strumenti > Macro > Modifica, incolla questo codice e Save & Compile.
+// Se all'apertura compare "Convert File Format", e' un file di testo: scartalo.
+
+Object (oShell; "WScript.Shell")
+oShell = CreateObject ("WScript.Shell")
+oShell.Run ("powershell -Sta -NoProfile -ExecutionPolicy Bypass -File C:\Tools\chat2clip.ps1"; 0; True)
+EditPaste
