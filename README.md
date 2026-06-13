@@ -58,6 +58,8 @@ All knobs live in the script — no need to touch WordPerfect:
 - **Body size** — the `\fs22` value (half-points: 22 = 11pt, 24 = 12pt, 20 = 10pt).
   Headings keep their own size. Or drop the line and let the body inherit WordPerfect's
   default document font.
+- **Russian stress mark** — stressed vowels are set in **bold**; for a subtler look switch
+  `{\b ...}` to `{\i ...}` (italic) in the script's stress-accent line.
 
 ## Usage
 
@@ -71,6 +73,11 @@ Worth remembering, because they're not obvious:
 - **Accents turning into `?`** — Windows PowerShell, when piping a string to an external
   program, defaults to **ASCII**: accented letters become `?` *before* pandoc sees them.
   Fix: write the input to a **UTF-8 no-BOM** file and feed that to pandoc.
+- **Russian (Cyrillic) tonic stress** — a stressed vowel is a base vowel + a *combining*
+  acute accent (U+0301), with no precomposed form; WordPerfect renders it as a separate
+  spacing glyph instead of overlaying it. And since many words sit inside inline code
+  (backticks), Markdown bold doesn't apply there — so the fix runs on the **RTF**, not the
+  Markdown: the stressed vowel is set in **bold** and the combining mark removed.
 - **Wrong font** — pandoc sets the body font to **Helvetica**, which doesn't exist on
   Windows and gets substituted badly. Replaced in the RTF font table.
 - **Size falling back to WordPerfect's default** — pandoc doesn't write a body font size;
@@ -159,6 +166,8 @@ Tutto si regola nello script, senza toccare WordPerfect:
 - **Dimensione del corpo** — il valore `\fs22` (mezzi-punti: 22 = 11pt, 24 = 12pt, 20 = 10pt).
   I titoli mantengono la loro. In alternativa togli la riga e lascia che il corpo erediti
   il font di default del documento WordPerfect.
+- **Accento tonico russo** — le vocali toniche vanno in **grassetto**; per un effetto più
+  discreto sostituisci `{\b ...}` con `{\i ...}` (corsivo) nella riga degli accenti dello script.
 
 ## Uso
 
@@ -172,6 +181,12 @@ Vale la pena ricordarle, perché non sono ovvie:
 - **Accenti che diventano `?`** — Windows PowerShell, quando manda una stringa in pipe a un
   programma esterno, di default la codifica in **ASCII**: le accentate diventano `?` *prima*
   di pandoc. Soluzione: scrivere l'input su un file **UTF-8 senza BOM** e dare quello a pandoc.
+- **Accenti tonici russi (cirillico)** — la vocale tonica è una vocale base + un accento
+  acuto *combinante* (U+0301), senza forma precomposta; WordPerfect lo rende come glifo
+  separato che occupa una cella invece di sovrapporlo. E poiché molte parole stanno dentro
+  codice inline (backtick), lì il grassetto Markdown non si applica — quindi la correzione
+  agisce sull'**RTF**, non sul Markdown: la vocale tonica va in **grassetto** e il segno
+  combinante viene tolto.
 - **Font sbagliato** — pandoc imposta come font del corpo **Helvetica**, che su Windows non
   esiste e viene sostituito male. Si rimpiazza nella tabella font dell'RTF.
 - **Dimensione che cade sul default di WordPerfect** — pandoc non scrive la dimensione del

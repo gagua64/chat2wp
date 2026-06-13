@@ -10,6 +10,9 @@ $md     = Get-Clipboard -Raw
 $tmpMd  = "$env:TEMP\chat.md"
 $tmpRtf = "$env:TEMP\chat.rtf"
 
+# Accenti tonici russi -> vocale tonica in grassetto
+$md = [regex]::Replace($md, '(\p{L})\u0301', '**$1**')
+
 # Input scritto in UTF-8 SENZA BOM: evita che il pipe ASCII di PowerShell
 # trasformi le lettere accentate in "?" prima ancora che pandoc le veda.
 [System.IO.File]::WriteAllText($tmpMd, $md, (New-Object System.Text.UTF8Encoding $false))
