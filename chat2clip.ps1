@@ -19,6 +19,20 @@ try {
         throw 'Gli Appunti non contengono testo Markdown.'
     }
 
+    # Accenti tonici russi: sostituisce temporaneamente vocale + U+0301 con
+    # un token ASCII. Non inserisce ** nel Markdown: marcatori di grassetto
+    # annidati (es. **Хот**е**л**) evidenzierebbero le lettere sbagliate.
+    # Code point espliciti: lo script resta ASCII-safe anche in Windows
+    # PowerShell 5.1, che puo' leggere male uno script UTF-8 senza BOM.
+    $russianVowels = '[\u0410\u0415\u0401\u0418\u041E\u0423\u042B\u042D\u042E\u042F\u0430\u0435\u0451\u0438\u043E\u0443\u044B\u044D\u044E\u044F]'
+    $stressPattern = '(' + $russianVowels + ')\u0301'
+    $stressTokenPrefix = 'CHATZWPSTRESS'
+    $md = [regex]::Replace($md, $stressPattern, {
+        param($match)
+        $codePoint = [int][char]$match.Groups[1].Value
+        return "$stressTokenPrefix$($codePoint)X"
+    })
+
     # Input scritto in UTF-8 SENZA BOM: evita che il pipe ASCII di PowerShell
     # trasformi le lettere accentate in "?" prima ancora che pandoc le veda.
     [System.IO.File]::WriteAllText(
@@ -51,12 +65,18 @@ try {
     }
     $rtf = [regex]::Replace($rtf, $sizePattern, '$1\fs22 ')
 
-    # Accenti tonici russi: Pandoc rappresenta i caratteri non ASCII come
-    # sequenze RTF \uN?. La trasformazione avviene qui (non nel Markdown), quindi
-    # funziona anche dentro il codice inline. Si limita alle vocali cirilliche.
-    $russianVowelCodes = '1040|1045|1025|1048|1054|1059|1067|1069|1070|1071|1072|1077|1105|1080|1086|1091|1099|1101|1102|1103'
-    $stressPattern = "(\\u(?:$russianVowelCodes)\?)(?:\\u769\?|" + [char]0x0301 + ')'
-    $rtf = [regex]::Replace($rtf, $stressPattern, '{\b $1}')
+    # Ripristina ogni token come singola vocale Unicode, senza il carattere
+    # combinante. Grassetto + sottolineato rende la tonica visibile anche se
+    # la parola circostante e' gia' in grassetto. Il gruppo contiene soltanto
+    # la vocale, quindi nessuno stile puo' slittare sulla consonante seguente.
+    $stressTokenPattern = "$stressTokenPrefix(\d{4})X"
+    $rtf = [regex]::Replace($rtf, $stressTokenPattern, {
+        param($match)
+        return '{\b\ul \u' + $match.Groups[1].Value + '?}'
+    })
+    if ($rtf.Contains($stressTokenPrefix)) {
+        throw 'Impossibile ripristinare uno o piu accenti tonici.'
+    }
 
     [System.Windows.Forms.Clipboard]::SetText(
         $rtf,
