@@ -6,5 +6,7 @@
 
 Object (oShell; "WScript.Shell")
 oShell = CreateObject ("WScript.Shell")
-oShell.Run ("powershell -Sta -NoProfile -ExecutionPolicy Bypass -File C:\Tools\chat2clip.ps1"; 0; True)
-EditPaste
+exitCode = oShell.Run ("powershell -Sta -NoProfile -ExecutionPolicy Bypass -File ""C:\Tools\chat2clip.ps1"""; 0; True)
+If (exitCode = 0)
+    EditPaste
+EndIf

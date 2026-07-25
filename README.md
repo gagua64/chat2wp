@@ -21,7 +21,8 @@ Route the text through a format WordPerfect *can* import: **RTF**.
 3. The script puts the RTF back on the clipboard (Rich Text Format).
 4. A PerfectScript macro runs the script, then pastes (`EditPaste`) into the open document.
 
-The toolbar button runs the macro: copy the chat, click, pasted.
+The toolbar button runs the macro: copy the chat, click, pasted. If conversion fails,
+the script shows an error and the macro does not paste stale content.
 
 ## Requirements
 
@@ -34,8 +35,8 @@ The toolbar button runs the macro: copy the chat, click, pasted.
 ## Setup
 
 ### 1. Script
-Put `chat2clip.ps1` in a path **without spaces**, e.g. `C:\Tools\chat2clip.ps1`
-(the macro points there; update the macro if you move it).
+Put `chat2clip.ps1` somewhere convenient, e.g. `C:\Tools\chat2clip.ps1`
+(the macro points there; update the quoted path in the macro if you move it).
 
 ### 2. Macro
 Create the macro **natively**, not by renaming a text file (see *Pitfalls*):
@@ -127,7 +128,8 @@ Far passare il testo da un formato che WordPerfect sa importare: **RTF**.
 3. Lo script rimette l'RTF negli Appunti (formato Rich Text Format).
 4. Una macro PerfectScript lancia lo script e poi incolla (`EditPaste`) nel documento aperto.
 
-Il pulsante sulla barra esegue la macro: copi la chat, clic, incollata.
+Il pulsante sulla barra esegue la macro: copi la chat, clic, incollata. Se la conversione
+fallisce, lo script mostra un errore e la macro non incolla contenuti vecchi.
 
 ## Requisiti
 
@@ -140,8 +142,8 @@ Il pulsante sulla barra esegue la macro: copi la chat, clic, incollata.
 ## Installazione
 
 ### 1. Script
-Metti `chat2clip.ps1` in un percorso **senza spazi**, es. `C:\Tools\chat2clip.ps1`
-(la macro punta lì; se cambi cartella aggiorna anche la macro).
+Metti `chat2clip.ps1` dove preferisci, es. `C:\Tools\chat2clip.ps1`
+(la macro punta lì; se cambi cartella aggiorna il percorso tra virgolette nella macro).
 
 ### 2. Macro
 La macro va creata **nativa**, non rinominando un file di testo (vedi *Insidie* sotto):
