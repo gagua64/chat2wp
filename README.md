@@ -59,8 +59,8 @@ All knobs live in the script — no need to touch WordPerfect:
 - **Body size** — the `\fs22` value (half-points: 22 = 11pt, 24 = 12pt, 20 = 10pt).
   Headings keep their own size. Or drop the line and let the body inherit WordPerfect's
   default document font.
-- **Russian stress mark** — stressed vowels are set in **bold and underlined**, so they
-  remain visible even when the surrounding word is already bold.
+- **Russian stress mark** — `$stressDisplay = 'Accent'` places the acute accent visually
+  over the stressed vowel. Use `'Highlight'` for the bold-and-underlined fallback.
 
 ## Usage
 
@@ -77,8 +77,10 @@ Worth remembering, because they're not obvious:
 - **Russian (Cyrillic) tonic stress** — a stressed vowel is a base vowel + a *combining*
   acute accent (U+0301), with no precomposed form; WordPerfect can render it over the
   following consonant. The script temporarily replaces each stressed vowel with a neutral
-  token, then restores it in the RTF as a **bold, underlined vowel** without the combining
-  mark. This also works inside existing bold text and inline code.
+  token, then emits the combining mark *before* the vowel in the RTF, deliberately
+  compensating for WordPerfect's reversed placement. The `Highlight` mode remains available
+  if a WordPerfect version does not exhibit this behavior. Both modes work inside existing
+  bold text and inline code.
 - **Wrong font** — pandoc sets the body font to **Helvetica**, which doesn't exist on
   Windows and gets substituted badly. Replaced in the RTF font table.
 - **Size falling back to WordPerfect's default** — pandoc doesn't write a body font size;
@@ -168,8 +170,8 @@ Tutto si regola nello script, senza toccare WordPerfect:
 - **Dimensione del corpo** — il valore `\fs22` (mezzi-punti: 22 = 11pt, 24 = 12pt, 20 = 10pt).
   I titoli mantengono la loro. In alternativa togli la riga e lascia che il corpo erediti
   il font di default del documento WordPerfect.
-- **Accento tonico russo** — le vocali toniche vengono messe in **grassetto e sottolineate**,
-  così restano distinguibili anche quando la parola circostante è già in grassetto.
+- **Accento tonico russo** — `$stressDisplay = 'Accent'` colloca visivamente l'accento acuto
+  sulla vocale tonica. Usa `'Highlight'` per il fallback in grassetto e sottolineato.
 
 ## Uso
 
@@ -186,8 +188,10 @@ Vale la pena ricordarle, perché non sono ovvie:
 - **Accenti tonici russi (cirillico)** — la vocale tonica è una vocale base + un accento
   acuto *combinante* (U+0301), senza forma precomposta; WordPerfect può visualizzarlo sulla
   consonante successiva. Lo script sostituisce temporaneamente ogni vocale tonica con un
-  token neutro, poi la ripristina nell'RTF come **vocale grassetta e sottolineata**, senza
-  il segno combinante. Funziona anche dentro testo già in grassetto e codice inline.
+  token neutro, poi nell'RTF emette il segno combinante *prima* della vocale, compensando
+  intenzionalmente il posizionamento invertito di WordPerfect. La modalità `Highlight`
+  resta disponibile se una versione di WordPerfect si comporta diversamente. Entrambe le
+  modalità funzionano anche dentro testo già in grassetto e codice inline.
 - **Font sbagliato** — pandoc imposta come font del corpo **Helvetica**, che su Windows non
   esiste e viene sostituito male. Si rimpiazza nella tabella font dell'RTF.
 - **Dimensione che cade sul default di WordPerfect** — pandoc non scrive la dimensione del

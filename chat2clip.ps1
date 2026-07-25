@@ -7,6 +7,12 @@
 Add-Type -AssemblyName System.Windows.Forms
 
 $ErrorActionPreference = 'Stop'
+
+# Come mostrare l'accento tonico russo:
+#   Accent    = accento acuto visibile sulla vocale (workaround per WordPerfect)
+#   Highlight = vocale in grassetto e sottolineata (fallback compatibile)
+$stressDisplay = 'Accent'
+
 $tmpBase = Join-Path ([System.IO.Path]::GetTempPath()) ("chat2wp-{0}" -f [guid]::NewGuid())
 $tmpMd   = "$tmpBase.md"
 $tmpRtf  = "$tmpBase.rtf"
@@ -65,15 +71,28 @@ try {
     }
     $rtf = [regex]::Replace($rtf, $sizePattern, '$1\fs22 ')
 
-    # Ripristina ogni token come singola vocale Unicode, senza il carattere
-    # combinante. Grassetto + sottolineato rende la tonica visibile anche se
-    # la parola circostante e' gia' in grassetto. Il gruppo contiene soltanto
-    # la vocale, quindi nessuno stile puo' slittare sulla consonante seguente.
+    # Ripristina ogni token. WordPerfect visualizza U+0301 sulla lettera
+    # successiva anziche' sulla precedente: in modalita' Accent invertiamo
+    # quindi intenzionalmente l'ordine standard e scriviamo accento + vocale.
+    # Highlight mantiene il comportamento alternativo gia' collaudato.
     $stressTokenPattern = "$stressTokenPrefix(\d{4})X"
-    $rtf = [regex]::Replace($rtf, $stressTokenPattern, {
-        param($match)
-        return '{\b\ul \u' + $match.Groups[1].Value + '?}'
-    })
+    switch ($stressDisplay) {
+        'Accent' {
+            $rtf = [regex]::Replace($rtf, $stressTokenPattern, {
+                param($match)
+                return '{\u769?\u' + $match.Groups[1].Value + '?}'
+            })
+        }
+        'Highlight' {
+            $rtf = [regex]::Replace($rtf, $stressTokenPattern, {
+                param($match)
+                return '{\b\ul \u' + $match.Groups[1].Value + '?}'
+            })
+        }
+        default {
+            throw "Modalita accento non valida: $stressDisplay."
+        }
+    }
     if ($rtf.Contains($stressTokenPrefix)) {
         throw 'Impossibile ripristinare uno o piu accenti tonici.'
     }
